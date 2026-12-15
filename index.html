@@ -49,14 +49,35 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
 (() => {
   const KEY = "japaneseLeadaleProgress_v1";
   const defaultData = {
-    taeKim: {title:"Tae Kim",description:"Guida grammaticale da seguire nell'ordine originale.",url:"https://guidetojapanese.org/learn/grammar/",groups:[{title:"Pagine della guida",items:[
-      {name:"Introduction",weight:1,done:false,url:"https://guidetojapanese.org/learn/category/grammar-guide/grammar-start/"},
-      {name:"The Writing System",weight:2,done:false,url:"https://guidetojapanese.org/learn/category/grammar-guide/the-writing-system/"},
-      {name:"Basic Grammar",weight:3,done:false,url:"https://guidetojapanese.org/learn/category/grammar-guide/basic-grammar/"},
-      {name:"Essential Grammar",weight:3,done:false,url:"https://guidetojapanese.org/learn/category/grammar-guide/essential-grammar/"},
-      {name:"Special Expressions",weight:2,done:false,url:"https://guidetojapanese.org/learn/category/grammar-guide/special-expressions/"},
-      {name:"Advanced Topics",weight:2,done:false,url:"https://guidetojapanese.org/learn/category/grammar-guide/advanced-topics/"}
-    ]}]},
+    taeKim: {title:"Tae Kim – Complete Guide",description:"Percorso completo organizzato per capitoli e singole sezioni. Ogni voce apre la pagina del relativo capitolo.",url:"https://guidetojapanese.org/learn/series/complete-guide/",groups:[
+      {title:"Before you start",items:[
+        {name:"Before you start",weight:1,done:false,url:"https://guidetojapanese.org/learn/series/complete-guide/"}
+      ]},
+      {title:"1. The Writing System",items:[
+        "The Scripts","Pronunciation","Hiragana","Katakana","English words in Japanese","Additional Sounds","Voiced Consonants","Y-vowel sounds","Hard Consonant Sounds","The Long Vowel Sound","Kanji","Kanji Readings","Okurigana and changing readings","Different Kanji for similar words","Basic numbers and age","1 to 10","Learning the expressions","Telling people your name","Putting it all together","Other expressions","Chapter summary and practice"
+      ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/writing"}))},
+      {title:"2. Nouns and Adjectives",items:[
+        "State-of-Being","Topic Particles","Addressing People","Sentence-Ending Particles","Adjectives","Male/Female Speech","Noun properties","Negative State-of-Being","Identifying the unknown","Compound Sentences","Listing multiple nouns","Explanations and expectations","Chapter summary and practice"
+      ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/noun_adjectives"}))},
+      {title:"3. Verbs",items:[
+        "Future plans and routine activities","Question words and particles","「も」 with question words","「でも」 with question words","Polite Volitional Form","Particles used with verbs","「を」 Object Particle","「と」 And/With Particle","Polite Verbs","Verb Stem","Polite Verb Form","Verb clauses","Chapter summary and practice"
+      ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/verbs"}))},
+      {title:"4. Verb tenses and clauses",items:[
+        "Progressive Tense","Te-form conjugation rules","Verb sequences","Listing multiple verbs","State-of-Being Past Tense","Plain past nouns and adjectives","Polite past nouns and adjectives","Past tense verbs","Telling stories","Chapter summary and practice"
+      ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/verb_tense"}))},
+      {title:"5. Numbers, amounts, and directions",items:[
+        "The Numeric System","Counting and counters","Dates and Time","Various amounts","Comparisons","Directions","Chapter summary and practice"
+      ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/numbers_amounts"}))},
+      {title:"6. Potential and uncertainty",items:[
+        "Expressing potential","Potential Form","Conditional","General Conditional","Contextual conditional","Expressing uncertainty","Expressing degrees of certainty","Chapter summary and practice"
+      ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/potential_certainty"}))},
+      {title:"7. Optional and required",items:[
+        "Required actions","Things that one must not do","Things that must be done","Asking for permission","Things we don’t have to do","Making requests","Making suggestions","Making commands","Using 「～なさい」 for polite command","Command Form","Negative Command","Giving and Receiving","Chapter summary and practice"
+      ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/optional_required"}))},
+      {title:"8. Other useful expressions",items:[
+        "Inaction","Express “without doing” with 「ないで」","Expressing an excess with 「も」","Using 「ば」 and 「ほど」 together","Easy or difficult actions","Easy actions","Difficult actions","Using motion verbs with the te-form （いく／くる）","Common patterns in slang","Using 「の」 vs 「か」 for questions","Shortening /r/ sounds to 「ん」","Chapter summary and practice"
+      ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/other_expressions"}))}
+    ]},
     renshuu: {title:"Renshuu",description:"Tracciamento del percorso di studio su Renshuu. Aggiungi le attività o le liste che decidi di seguire.",url:"https://www.renshuu.org/",groups:[{title:"Percorso",items:[{name:"Japanese Basics",weight:1,done:false}]}]},
     leadale: {title:"Leadale",description:"Lettura della Web Novel リアデイルの大地にて. Il peso di ogni episodio è modificabile in base alla sua lunghezza e difficoltà.",url:"https://ncode.syosetu.com/n1247p/",groups:[{title:"Episodi",items:Array.from({length:78},(_,i)=>({name:"Episodio "+(i+1),weight:1,done:false}))}]}
   };
@@ -90,19 +111,25 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
       }))
     };
   }
-  function normalizeData(saved){
+  function normalizeData(saved,resetTaeKim=false){
     const trackers={};
     Object.keys(defaultData).forEach(key=>{
-      trackers[key]=normalizeTracker(key,saved.trackers?.[key]);
+      trackers[key]=(key==="taeKim" && resetTaeKim)
+        ? clone(defaultData.taeKim)
+        : normalizeTracker(key,saved.trackers?.[key]);
     });
-    return {version:1,trackers,lastSaved:saved.lastSaved||null};
+    return {version:2,trackers,lastSaved:saved.lastSaved||null};
   }
   function load(){
     try{
       const saved=JSON.parse(localStorage.getItem(KEY));
-      if(saved && saved.version===1 && saved.trackers) return normalizeData(saved);
+      if(saved && (saved.version===1 || saved.version===2) && saved.trackers){
+        const migrated=normalizeData(saved,saved.version===1);
+        if(saved.version===1) localStorage.setItem(KEY,JSON.stringify(migrated));
+        return migrated;
+      }
     }catch(e){}
-    return normalizeData({version:1,trackers:clone(defaultData),lastSaved:null});
+    return normalizeData({version:2,trackers:clone(defaultData),lastSaved:null});
   }
   function save(){
     data.lastSaved=new Date().toISOString();
