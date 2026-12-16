@@ -40,7 +40,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
     <div class="bar"><span id="sectionBar"></span></div>
   </div>
   <div id="groups"></div>
-  <p class="note">Il peso rappresenta l'impegno relativo della voce. Puoi modificarlo: una voce con peso 3 incide tre volte più di una con peso 1. Il calcolo usa solo le voci completate.</p>
+  <p class="note" id="weightNote">Il peso rappresenta l'impegno relativo della voce. Puoi modificarlo: una voce con peso 3 incide tre volte più di una con peso 1. Il calcolo usa solo le voci completate.</p>
   <div class="status" id="saveStatus" aria-live="polite"></div>
 </section>
 <footer class="footer"><span>Salvataggio locale · Nessun account · Nessun database</span><span id="lastSaved">Dati non ancora modificati</span></footer>
@@ -50,31 +50,31 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
   const KEY = "japaneseLeadaleProgress_v3";
   const defaultData = {
     taeKim: {title:"Tae Kim – Complete Guide",description:"Voci allineate alla navigazione ufficiale della Complete Guide: introduzione e sezioni dei capitoli.",url:"https://guidetojapanese.org/learn/series/complete-guide/",groups:[
-      {title:"Before you start",items:[
+      {title:"Before you start",weight:1,items:[
         "About"
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/category/complete-guide/complete-start/"}))},
-      {title:"1. Writing Systems and Pronunciation",items:[
+      {title:"1. Writing Systems and Pronunciation",weight:3,items:[
         "Chapter Overview","Hiragana","Katakana","Additional Sounds","Kanji","Basic numbers and age","Chapter summary and practice"
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/category/complete-guide/writing-systems-and-pronunciation/"}))},
-      {title:"2. Nouns and Adjectives",items:[
+      {title:"2. Nouns and Adjectives",weight:5,items:[
         "Chapter Overview","State-of-Being","Topic Particles","Addressing People","Sentence-Ending Particles","Adjectives","Male/Female Speech","Noun properties","Negative State-of-Being","Identifying the unknown","Compound Sentences","Listing multiple nouns","Explanations and expectations","Chapter summary and practice"
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/noun_adjectives"}))},
-      {title:"3. Verbs",items:[
+      {title:"3. Verbs",weight:4,items:[
         "Chapter Overview","Particles used with verbs","Existence Verbs","Negative Form","Polite Verbs","Desire and Volition","Telling Time","Question words and particles","Adverbs","Verb clauses","Chapter summary and practice"
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/verbs"}))},
-      {title:"4. Verb tenses and clauses",items:[
+      {title:"4. Verb tenses and clauses",weight:5,items:[
         "Chapter Overview","Progressive Tense","Past Verb Tense","State-of-Being Past Tense","Verb sequences","Listing multiple verbs","Phrasing verb clauses","Experiences","Transitive and Intransitive","Polite Negative Forms","Chapter summary and practice"
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/verb_tense"}))},
-      {title:"5. Numbers, amounts, and directions",items:[
+      {title:"5. Numbers, amounts, and directions",weight:3,items:[
         "Chapter Overview","The Numeric System","Counting and counters","Dates and Time","Various amounts","Comparisons","Directions","Chapter summary and practice"
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/numbers_amounts"}))},
-      {title:"6. Potential and uncertainty",items:[
+      {title:"6. Potential and uncertainty",weight:4,items:[
         "Chapter Overview","Expressing potential","Various degrees of certainty","Appearances and hearsay","Trying","Unintended Actions","Conditional","Phrasing questions","Chapter summary and practice"
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/potential_certainty"}))},
-      {title:"7. Optional and required",items:[
+      {title:"7. Optional and required",weight:5,items:[
         "Chapter Overview","Consequences","Required actions","Giving and Receiving","Doing favors for others","Making firm requests","Making suggestions","Causative and passive verbs","Making commands","Chapter summary and practice"
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/optional_required"}))},
-      {title:"8. Other useful expressions",items:[
+      {title:"8. Other useful expressions",weight:3,items:[
         "Chapter Overview","Common patterns in slang","Other states using te-form","Easy or difficult actions","More amount expressions","Recent Actions","Inaction"
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/other_expressions"}))}
     ]},
@@ -95,6 +95,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
       groups:tracker.groups.map((g,gi)=>({
         ...g,
         title:typeof g.title==="string"?g.title:"Gruppo "+(gi+1),
+        ...(key==="taeKim"?{weight:base.groups.find(bg=>bg.title===g.title)?.weight||base.groups[gi]?.weight||1}:{}),
         items:Array.isArray(g.items)?g.items.map((raw,ii)=>{
           const legacy=Array.isArray(raw);
           const name=String(legacy?(raw[0]??("Voce "+(ii+1))):(raw?.name??("Voce "+(ii+1))));
@@ -134,16 +135,26 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
     $("saveStatus").textContent="Modifiche salvate automaticamente.";
     renderDashboard();
   }
-  function progress(tracker){
+  function progress(tracker,key){
     let total=0,done=0,count=0,completed=0;
-    tracker.groups.forEach(g=>g.items.forEach(it=>{const w=Math.max(0.1,Number(it.weight)||1);total+=w;count++;if(it.done){done+=w;completed++}}));
+    if(key==="taeKim"){
+      tracker.groups.forEach(g=>{
+        const items=g.items||[],chapterWeight=Math.max(0.1,Number(g.weight)||1);
+        const chapterDone=items.filter(it=>it.done).length;
+        total+=chapterWeight;
+        if(items.length) done+=chapterWeight*(chapterDone/items.length);
+        count+=items.length;completed+=chapterDone;
+      });
+    }else{
+      tracker.groups.forEach(g=>g.items.forEach(it=>{const w=Math.max(0.1,Number(it.weight)||1);total+=w;count++;if(it.done){done+=w;completed++}}));
+    }
     return {pct:total?Math.round(done/total*100):0,count,completed,total,done};
   }
   function renderDashboard(){
     const keys=["taeKim","renshuu","leadale"];
     let allWeight=0,allDone=0;
     $("summaryCards").innerHTML=keys.map(key=>{
-      const t=data.trackers[key],p=progress(t);allWeight+=p.total;allDone+=p.done;
+      const t=data.trackers[key],p=progress(t,key);allWeight+=p.total;allDone+=p.done;
       return '<article class="card"><div class="card-head"><h3>'+esc(t.title)+'</h3><div class="percent">'+p.pct+'%</div></div><p>'+esc(t.description)+'</p><div class="bar"><span style="width:'+p.pct+'%"></span></div><div class="card-foot"><span>'+p.completed+' / '+p.count+' completate</span><button class="open-link" data-open="'+key+'">Apri →</button></div></article>';
     }).join("");
     const pct=allWeight?Math.round(allDone/allWeight*100):0;
@@ -152,11 +163,11 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
   }
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   function openTracker(key){
-    activeKey=key;const t=data.trackers[key],p=progress(t);
+    activeKey=key;const t=data.trackers[key],p=progress(t,key);
     $("dashboard").style.display="none";$("tracker").classList.add("active");
     $("sectionEyebrow").textContent="Tracker · "+t.title;$("sectionTitle").textContent=t.title;$("sectionDescription").textContent=t.description;
     $("resourceLink").href=t.url;$("sectionPct").textContent=p.pct+"%";$("sectionBar").style.width=p.pct+"%";
-    $("sectionCount").textContent=p.completed+" di "+p.count+" voci completate";
+    $("sectionCount").textContent=p.completed+" di "+p.count+" voci completate";$("weightNote").style.display=key==="taeKim"?"none":"block";
     renderGroups();
   }
   function renderGroups(){
@@ -164,7 +175,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
     $("groups").innerHTML=t.groups.map((g,gi)=>{
       const done=g.items.filter(i=>i.done).length;
       return '<div class="group"><div class="group-title"><h3>'+esc(g.title)+'</h3><span class="group-meta">'+done+' / '+g.items.length+'</span></div>'+
-      g.items.map((it,ii)=>'<div class="item '+(it.done?'done':'')+'"><input type="checkbox" data-check="'+gi+':'+ii+'" '+(it.done?'checked':'')+' aria-label="Completato"><div class="item-name">'+(it.url?'<a class="item-link" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.name)+' ↗</a>':'<input type="text" data-name="'+gi+':'+ii+'" value="'+esc(it.name)+'" aria-label="Nome voce">')+'</div><label class="weight">Peso <input type="number" min="0.1" max="99" step="0.1" data-weight="'+gi+':'+ii+'" value="'+Number(it.weight||1)+'"></label><button class="remove" data-remove="'+gi+':'+ii+'" title="Rimuovi voce" aria-label="Rimuovi voce">×</button></div>').join("")+
+      g.items.map((it,ii)=>'<div class="item '+(it.done?'done':'')+'"><input type="checkbox" data-check="'+gi+':'+ii+'" '+(it.done?'checked':'')+' aria-label="Completato"><div class="item-name">'+(it.url?'<a class="item-link" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.name)+' ↗</a>':'<input type="text" data-name="'+gi+':'+ii+'" value="'+esc(it.name)+'" aria-label="Nome voce">')+'</div>'+(activeKey==="taeKim"?"":'<label class="weight">Peso <input type="number" min="0.1" max="99" step="0.1" data-weight="'+gi+':'+ii+'" value="'+Number(it.weight||1)+'"></label>')+'<button class="remove" data-remove="'+gi+':'+ii+'" title="Rimuovi voce" aria-label="Rimuovi voce">×</button></div>').join("")+
       '<div class="add-row"><button data-add="'+gi+'">＋ Aggiungi voce</button></div></div>';
     }).join("");
     document.querySelectorAll("[data-check]").forEach(el=>el.addEventListener("change",()=>{const [g,i]=el.dataset.check.split(":").map(Number);t.groups[g].items[i].done=el.checked;save();openTracker(activeKey)}));
