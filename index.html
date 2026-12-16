@@ -45,12 +45,108 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
 #tracker .completed-section>.group-title{background:color-mix(in srgb,var(--project-color) 19%,white)}
 @media(max-width:760px){#tracker{padding:12px}.home-data-tools{justify-content:stretch}.home-data-tools .btn{flex:1}}
 
+
+/* Tema scuro coerente e identità cromatica dei tracker */
+.mark{
+  background-image:url("https://image.myanimelist.net/ui/5LYzTBVoS196gvYvw3zjwG490DCNZDH2mPG5jQ-ldIs");
+  background-size:cover;
+  background-position:center;
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 3px 14px rgba(0,0,0,.28);
+}
+.shell{position:relative;z-index:1}
+#tracker{
+  color:var(--text);
+  background:transparent;
+  border:1px solid var(--project-border,rgba(139,168,255,.2));
+  box-shadow:0 18px 48px rgba(0,0,0,.18);
+}
+#tracker.theme-taeKim{
+  --project-color:#3B82F6;
+  --project-glow:rgba(59,130,246,.19);
+  --project-soft:rgba(59,130,246,.12);
+  --project-border:rgba(96,165,250,.32);
+  background:radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.16),transparent 58%),linear-gradient(145deg,#101a30,#0d1528);
+}
+#tracker.theme-renshuu{
+  --project-color:#A855F7;
+  --project-glow:rgba(168,85,247,.19);
+  --project-soft:rgba(168,85,247,.12);
+  --project-border:rgba(192,132,252,.32);
+  background:radial-gradient(ellipse at 12% 0%,rgba(168,85,247,.17),transparent 58%),linear-gradient(145deg,#17152f,#0d1528);
+}
+#tracker.theme-leadale{
+  --project-color:#14B8A6;
+  --project-glow:rgba(20,184,166,.2);
+  --project-soft:rgba(20,184,166,.13);
+  --project-border:rgba(45,212,191,.32);
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+}
+body.project-leadale{
+  background:#080f1d;
+}
+body.project-leadale::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(110deg,rgba(7,15,29,.76),rgba(7,15,29,.61) 48%,rgba(7,15,29,.79)),
+    url("https://image.myanimelist.net/ui/5LYzTBVoS196gvYvw3zjwG490DCNZDH2mPG5jQ-ldIs");
+  background-size:cover;
+  background-position:center center;
+  background-repeat:no-repeat;
+}
+#tracker .eyebrow,#tracker .muted,#tracker .group-meta,#tracker .note,#tracker .weight{color:var(--muted)}
+#tracker .section-head h2,#tracker .group-title h3{color:var(--text)}
+#tracker .hero{
+  background:linear-gradient(120deg,color-mix(in srgb,var(--project-color) 17%,#131c32),rgba(19,28,50,.94));
+  border:1px solid var(--project-border);
+  color:var(--text);
+}
+#tracker .hero .eyebrow,#tracker .hero .muted{color:var(--muted)}
+#tracker .big-number{color:var(--project-color)}
+#tracker .bar{background:#080f1d;border:1px solid rgba(255,255,255,.06)}
+#tracker .bar>span{background:linear-gradient(90deg,color-mix(in srgb,var(--project-color) 75%,white),var(--project-color))}
+#tracker .group{
+  background:rgba(19,28,50,.91);
+  border:1px solid var(--project-border);
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+  backdrop-filter:blur(8px);
+}
+#tracker .group-title{
+  background:linear-gradient(100deg,color-mix(in srgb,var(--project-color) 23%,#18243d),rgba(24,36,61,.88));
+}
+#tracker .item{border-top-color:rgba(169,182,208,.14)}
+#tracker .item input[type=checkbox]{accent-color:var(--project-color)}
+#tracker .item-name input{color:var(--text)}
+#tracker .item-link,#tracker .open-link{color:color-mix(in srgb,var(--project-color) 72%,white)}
+#tracker .weight input{background:#0d162a;border-color:var(--project-border);color:var(--text)}
+#tracker .remove{color:var(--muted)}
+#tracker .btn{
+  background:rgba(26,39,66,.9);
+  border-color:var(--project-border);
+  color:var(--text);
+}
+#tracker .btn:hover{border-color:var(--project-color);background:var(--project-soft)}
+#tracker .completed-section>.group-title{
+  background:linear-gradient(100deg,color-mix(in srgb,var(--project-color) 29%,#18243d),rgba(24,36,61,.94));
+}
+#tracker .item.done .item-name input,
+#tracker .item.done .item-name .item-link{color:#8795ad}
+@media(max-width:760px){
+  body.project-leadale::before{background-position:center top;background-attachment:scroll}
+}
+
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="top">
-  <div class="brand"><div class="mark">日</div><div><div class="eyebrow">Japanese study tracker</div><h1>The Leadale Project</h1></div></div>
+  <div class="brand"><div class="mark" role="img" aria-label="Canya"></div><div><div class="eyebrow">Japanese study tracker</div><h1>The Leadale Project</h1></div></div>
 </header>
 
 <main id="dashboard">
@@ -216,7 +312,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
   }
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   function openTracker(key){
-    activeKey=key;const t=data.trackers[key],p=progress(t,key);
+    activeKey=key;document.body.classList.toggle("project-leadale",key==="leadale");const t=data.trackers[key],p=progress(t,key);
     $("dashboard").style.display="none";$("tracker").classList.add("active","theme-"+key);
     $("sectionEyebrow").textContent="Tracker · "+t.title;$("sectionTitle").textContent=t.title;$("sectionDescription").textContent=t.description;
     $("resourceLink").href=t.url;$("sectionPct").textContent=p.pct+"%";$("sectionBar").style.width=p.pct+"%";
@@ -269,7 +365,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
       if(name&&name.trim()){t.groups[g].items.push({name:name.trim(),weight:1,done:false});save();openTracker(activeKey)}
     }));
   }
-  $("backBtn").addEventListener("click",()=>{$("tracker").classList.remove("active","theme-taeKim","theme-renshuu","theme-leadale");$("dashboard").style.display="block";activeKey=null;renderDashboard()});
+  $("backBtn").addEventListener("click",()=>{$("tracker").classList.remove("active","theme-taeKim","theme-renshuu","theme-leadale");document.body.classList.remove("project-leadale");$("dashboard").style.display="block";activeKey=null;renderDashboard()});
   $("exportBtn").addEventListener("click",()=>{
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
