@@ -97,7 +97,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
           savedItems.forEach((raw,ii)=>{
             const legacy=Array.isArray(raw);
             const savedName=String(legacy?(raw[0]??""):(raw?.name??""));
-            const match=savedName.match(/^Episodio\\s+(\\d+)$/i);
+            const match=savedName.match(/^Episodio\s+(\d+)$/i);
             const targetIndex=match?Number(match[1])-1:ii;
             if(targetIndex>=0 && targetIndex<baseGroup.items.length && !savedDone.has(targetIndex)){
               savedDone.set(targetIndex,legacy?false:!!raw?.done);
