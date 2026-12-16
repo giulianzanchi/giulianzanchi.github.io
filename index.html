@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#172554">
-<link rel="icon" type="image/jpeg" href="https://image.myanimelist.net/ui/5LYzTBVoS196gvYvw3zjwG490DCNZDH2mPG5jQ-ldIs">
+<link rel="icon" type="image/png" href="assets/images/canya.png">
 <meta property="og:title" content="The Leadale Project">
-<meta property="og:image" content="https://image.myanimelist.net/ui/5LYzTBVoS196gvYvw3zjwG490DCNZDH2mPG5jQ-ldIs">
+<meta property="og:image" content="assets/images/canya.png">
 <title>The Leadale Project</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#131c32;--panel2:#1a2742;--line:#2b3a5b;--text:#edf2ff;--muted:#a9b6d0;--accent:#8ba8ff;--green:#62d6a5;--yellow:#f4c96b;--red:#ff8c8c}
@@ -27,7 +27,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
 #tracker{padding:18px;border-radius:20px;min-height:65vh;color:#172554}
 #tracker.theme-taeKim{--project-color:#3B82F6;background:#EAF2FF}
 #tracker.theme-renshuu{--project-color:#A855F7;background:#F4ECFF}
-#tracker.theme-leadale{--project-color:#14B8A6;background-image:linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)),url("https://images.yenpress.com/imgs/9781975341640.jpg?h=612&s=95b9a30e780d3f6cdda3870d540b7d75&type=books&w=408");background-size:cover;background-position:center;background-attachment:fixed}
+#tracker.theme-leadale{--project-color:#14B8A6;background-image:linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)),url("assets/images/leadale-cover.webp");background-size:cover;background-position:center;background-attachment:fixed}
 #tracker .eyebrow,#tracker .muted,#tracker .group-meta,#tracker .note,#tracker .weight{color:#475569}
 #tracker .hero{background:rgba(255,255,255,.78);border-color:rgba(71,85,105,.2)}
 #tracker .bar{background:rgba(15,23,42,.13)}
@@ -48,7 +48,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
 
 /* Tema scuro coerente e identità cromatica dei tracker */
 .mark{
-  background-image:url("https://image.myanimelist.net/ui/5LYzTBVoS196gvYvw3zjwG490DCNZDH2mPG5jQ-ldIs");
+  background-image:url("assets/images/canya.png");
   background-size:cover;
   background-position:center;
   border:1px solid rgba(255,255,255,.2);
@@ -95,7 +95,7 @@ body.project-leadale::before{
   pointer-events:none;
   background-image:
     linear-gradient(110deg,rgba(7,15,29,.76),rgba(7,15,29,.61) 48%,rgba(7,15,29,.79)),
-    url("https://images.yenpress.com/imgs/9781975341640.jpg?h=612&s=95b9a30e780d3f6cdda3870d540b7d75&type=books&w=408");
+    url("assets/images/leadale-cover.webp");
   background-size:cover;
   background-position:center center;
   background-repeat:no-repeat;
@@ -148,6 +148,12 @@ body.project-leadale::before{
   }
 }
 
+
+/* Allineamento dell'avanzamento generale */
+#dashboard>.hero{text-align:center}
+#dashboard>.hero>.eyebrow{text-align:center}
+#dashboard>.hero>.bar{width:min(100%,760px);margin:16px auto 0}
+
 </style>
 </head>
 <body>
@@ -163,6 +169,7 @@ body.project-leadale::before{
   </section>
   <div class="cards" id="summaryCards"></div>
   <div class="muted">Seleziona una sezione per aggiornare i progressi. Le modifiche vengono salvate automaticamente nel browser.</div>
+  <div class="note">I progressi sono salvati nella memoria locale del browser (localStorage), non nei cookie o nella cache. Cancellando i dati del sito dal browser potresti perdere i progressi: esportali prima di cancellare i dati del sito.</div>
   <div class="home-data-tools"><button class="btn" id="resetBtn">Reset dati</button><button class="btn" id="exportBtn">Esporta dati</button><button class="btn" id="importBtn">Importa dati</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
 </main>
 
