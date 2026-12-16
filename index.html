@@ -163,7 +163,7 @@ body.project-leadale::before{
   </section>
   <div class="cards" id="summaryCards"></div>
   <div class="muted">Seleziona una sezione per aggiornare i progressi. Le modifiche vengono salvate automaticamente nel browser.</div>
-  <div class="home-data-tools"><button class="btn" id="exportBtn">Esporta dati</button><button class="btn" id="importBtn">Importa dati</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
+  <div class="home-data-tools"><button class="btn" id="resetBtn">Reset dati</button><button class="btn" id="exportBtn">Esporta dati</button><button class="btn" id="importBtn">Importa dati</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
 </main>
 
 <section class="section" id="tracker">
@@ -373,6 +373,32 @@ body.project-leadale::before{
     }));
   }
   $("backBtn").addEventListener("click",()=>{$("tracker").classList.remove("active","theme-taeKim","theme-renshuu","theme-leadale");document.body.classList.remove("project-leadale");$("dashboard").style.display="block";activeKey=null;renderDashboard()});
+  $("resetBtn").addEventListener("click",()=>{
+    const choice=prompt(
+      "Quali dati vuoi azzerare?\n\n1 - Tae Kim\n2 - Renshuu\n3 - Leadale\n4 - Tutti i progetti\n\nInserisci il numero corrispondente:"
+    );
+    if(choice===null)return;
+    const options={"1":"taeKim","2":"renshuu","3":"leadale","4":"all"};
+    const selected=options[choice.trim()];
+    if(!selected){
+      alert("Selezione non valida. Nessun dato è stato modificato.");
+      return;
+    }
+    const label=selected==="all"?"tutti i progetti":({taeKim:"Tae Kim",renshuu:"Renshuu",leadale:"Leadale"}[selected]);
+    if(!confirm("Vuoi cancellare definitivamente i dati di "+label+"? Questa operazione non può essere annullata."))return;
+    try{
+      if(selected==="all"){
+        localStorage.removeItem(KEY);
+      }else{
+        data.trackers[selected]=clone(defaultData[selected]);
+        data.lastSaved=new Date().toISOString();
+        localStorage.setItem(KEY,JSON.stringify(data));
+      }
+      location.reload();
+    }catch(error){
+      alert("Non è stato possibile completare il reset: "+error.message);
+    }
+  });
   $("exportBtn").addEventListener("click",()=>{
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
