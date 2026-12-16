@@ -59,8 +59,8 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
     <div class="bar"><span id="overallBar"></span></div>
   </section>
   <div class="cards" id="summaryCards"></div>
-  <div class="home-data-tools"><button class="btn" id="exportBtn">Esporta dati</button><button class="btn" id="importBtn">Importa dati</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
   <div class="muted">Seleziona una sezione per aggiornare i progressi. Le modifiche vengono salvate automaticamente nel browser.</div>
+  <div class="home-data-tools"><button class="btn" id="exportBtn">Esporta dati</button><button class="btn" id="importBtn">Importa dati</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
 </main>
 
 <section class="section" id="tracker">
@@ -211,7 +211,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
       return '<article class="card card-'+key+'"><div class="card-head"><h3>'+esc(t.title)+'</h3><div class="percent">'+p.pct+'%</div></div><div class="card-foot"><span>'+p.completed+' / '+p.count+' completate</span><button class="open-link" data-open="'+key+'">Apri →</button></div></article>';
     }).join("");
     const pct=allWeight?Math.round(allDone/allWeight*100):0;
-    $("overallPct").textContent=pct+"%";$("overallBar").style.width=pct+"%";
+    $("overallBar").style.width=pct+"%";
     document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openTracker(b.dataset.open)));
   }
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
