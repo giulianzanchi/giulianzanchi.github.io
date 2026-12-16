@@ -79,7 +79,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
       ].map(name=>({name,weight:1,done:false,url:"https://guidetojapanese.org/learn/complete/other_expressions"}))}
     ]},
     renshuu: {title:"Renshuu",description:"Tracciamento del percorso di studio su Renshuu. Aggiungi le attività o le liste che decidi di seguire.",url:"https://www.renshuu.org/",groups:[{title:"Percorso",items:[{name:"Japanese Basics",weight:1,done:false}]}]},
-    leadale: {title:"Leadale",description:"Lettura della Web Novel リアデイルの大地にて. Il peso di ogni episodio è modificabile in base alla sua lunghezza e difficoltà.",url:"https://ncode.syosetu.com/n1247p/",groups:[{title:"Episodi",items:Array.from({length:78},(_,i)=>({name:"Episodio "+(i+1),weight:1,done:false}))}]}
+    leadale: {title:"Leadale",description:"Lettura della Web Novel リアデイルの大地にて. Ogni episodio ha peso fisso 1.",url:"https://ncode.syosetu.com/n1247p/",groups:[{title:"Episodi",items:Array.from({length:78},(_,i)=>({name:"Episodio "+(i+1),weight:1,done:false}))}]}
   };
   let data = load();
   let activeKey = null;
@@ -104,7 +104,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
           return {
             ...(legacy?{}:raw),
             name,
-            weight:Math.max(.1,Math.min(99,Number(weight)||defaults?.weight||1)),
+            weight:key==="leadale"?1:Math.max(.1,Math.min(99,Number(weight)||defaults?.weight||1)),
             done:legacy?false:!!raw?.done,
             ...(raw?.url||defaults?.url?{url:raw?.url||defaults.url}:{})
           };
@@ -167,7 +167,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
     $("dashboard").style.display="none";$("tracker").classList.add("active");
     $("sectionEyebrow").textContent="Tracker · "+t.title;$("sectionTitle").textContent=t.title;$("sectionDescription").textContent=t.description;
     $("resourceLink").href=t.url;$("sectionPct").textContent=p.pct+"%";$("sectionBar").style.width=p.pct+"%";
-    $("sectionCount").textContent=p.completed+" di "+p.count+" voci completate";$("weightNote").style.display=key==="taeKim"?"none":"block";
+    $("sectionCount").textContent=p.completed+" di "+p.count+" voci completate";$("weightNote").style.display=(key==="taeKim"||key==="leadale")?"none":"block";
     renderGroups();
   }
   function renderGroups(){
@@ -175,8 +175,8 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
     $("groups").innerHTML=t.groups.map((g,gi)=>{
       const done=g.items.filter(i=>i.done).length;
       return '<div class="group"><div class="group-title"><h3>'+esc(g.title)+'</h3><span class="group-meta">'+done+' / '+g.items.length+'</span></div>'+
-      g.items.map((it,ii)=>'<div class="item '+(it.done?'done':'')+'"><input type="checkbox" data-check="'+gi+':'+ii+'" '+(it.done?'checked':'')+' aria-label="Completato"><div class="item-name">'+(it.url?'<a class="item-link" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.name)+' ↗</a>':'<input type="text" data-name="'+gi+':'+ii+'" value="'+esc(it.name)+'" aria-label="Nome voce">')+'</div>'+(activeKey==="taeKim"?"":'<label class="weight">Peso <input type="number" min="0.1" max="99" step="0.1" data-weight="'+gi+':'+ii+'" value="'+Number(it.weight||1)+'"></label>')+'<button class="remove" data-remove="'+gi+':'+ii+'" title="Rimuovi voce" aria-label="Rimuovi voce">×</button></div>').join("")+
-      '<div class="add-row"><button data-add="'+gi+'">＋ Aggiungi voce</button></div></div>';
+      g.items.map((it,ii)=>'<div class="item '+(it.done?'done':'')+'"><input type="checkbox" data-check="'+gi+':'+ii+'" '+(it.done?'checked':'')+' aria-label="Completato"><div class="item-name">'+(it.url?'<a class="item-link" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.name)+' ↗</a>':'<input type="text" data-name="'+gi+':'+ii+'" value="'+esc(it.name)+'" aria-label="Nome voce">')+'</div>'+(activeKey==="taeKim"||activeKey==="leadale"?"":'<label class="weight">Peso <input type="number" min="0.1" max="99" step="0.1" data-weight="'+gi+':'+ii+'" value="'+Number(it.weight||1)+'"></label>')+(activeKey==="taeKim"||activeKey==="leadale"?"":'<button class="remove" data-remove="'+gi+':'+ii+'" title="Rimuovi voce" aria-label="Rimuovi voce">×</button>')+'</div>').join("")+
+      (activeKey==="taeKim"||activeKey==="leadale"?"":'<div class="add-row"><button data-add="'+gi+'">＋ Aggiungi voce</button></div>')+'</div>';
     }).join("");
     document.querySelectorAll("[data-check]").forEach(el=>el.addEventListener("change",()=>{const [g,i]=el.dataset.check.split(":").map(Number);t.groups[g].items[i].done=el.checked;save();openTracker(activeKey)}));
     document.querySelectorAll("[data-name]").forEach(el=>el.addEventListener("change",()=>{const [g,i]=el.dataset.name.split(":").map(Number);t.groups[g].items[i].name=el.value.trim()||"Voce senza nome";save();renderGroups()}));
